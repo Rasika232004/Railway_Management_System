@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* 1. Advanced Hero Background */
+    .hero-advanced {
+        position: relative;
+        background: linear-gradient(rgba(30, 60, 114, 0.85), rgba(42, 82, 152, 0.85)), 
+                    url('https://images.unsplash.com/photo-1532105956690-366c8dbb9986?q=80&w=2000&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        padding: 100px 0 140px 0;
+        clip-path: ellipse(150% 100% at 50% 0%);
+    }
+
+    /* 2. Glassmorphism & Cards */
+    .glass-stats {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .glass-stats:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .search-card {
+        margin-top: -60px;
+        border-radius: 20px;
+        backdrop-filter: blur(15px);
+        background: rgba(255, 255, 255, 0.98);
+        z-index: 10;
+        position: relative;
+    }
+
+    /* 3. Animations & Effects */
+    .text-glow { text-shadow: 0 0 20px rgba(255, 255, 255, 0.4); }
+
+    .train-icon-anim {
+        display: inline-block;
+        animation: sway 3s ease-in-out infinite;
+    }
+
+    @keyframes sway {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(10px); }
+    }
+
+    .train-row { transition: all 0.2s ease-in-out; }
+    .train-row:hover {
+        background-color: #fcfdff !important;
+        transform: scale(1.005);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    /* 4. Company Description Styling */
+    .company-section {
+        background-color: #ffffff;
+        border-radius: 30px;
+        padding: 60px 40px;
+        border: 1px solid #eee;
+    }
+
+    .company-logo-circle {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 10px 20px rgba(30, 60, 114, 0.2);
+    }
+</style>
+
+<div class="hero-advanced text-white shadow-lg">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-start">
+                <span class="badge rounded-pill bg-warning text-dark mb-3 px-3 py-2 fw-bold animate__animated animate__fadeIn">
+                    <i class="bi bi-star-fill me-1"></i> India's #1 Rail Portal
+                </span>
+                <h1 class="display-2 fw-bold text-glow animate__animated animate__fadeInLeft">
+                    Explore <span class="text-warning">The Tracks</span> 
+                    <i class="bi bi-train-front-fill train-icon-anim ms-2"></i>
+                </h1>
+                <p class="lead fs-4 opacity-75 mb-5 animate__animated animate__fadeInUp animate__delay-1s">
+                    Your gateway to comfortable, safe, and lightning-fast rail journeys. 
+                    Book in seconds, travel for a lifetime.
+                </p>
+                
+                <div class="d-flex gap-3 animate__animated animate__fadeInUp animate__delay-1s">
+                    <a href="#searchForm" class="btn btn-warning btn-lg px-5 py-3 rounded-pill fw-bold shadow">
+                        Book Now
+                    </a>
+                    <a href="/dashboard" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill">
+                        My Bookings
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="glass-stats text-center animate__animated animate__zoomIn animate__delay-1s">
+                            <h2 class="fw-bold mb-0">500+</h2>
+                            <p class="small mb-0 opacity-75">Active Trains</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-stats text-center animate__animated animate__zoomIn animate__delay-2s">
+                            <h2 class="fw-bold mb-0">1M+</h2>
+                            <p class="small mb-0 opacity-75">Happy Travelers</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="glass-stats d-flex align-items-center animate__animated animate__zoomIn animate__delay-3s">
+                            <div class="fs-1 me-3 text-warning"><i class="bi bi-shield-check"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-0">Verified Safety</h5>
+                                <p class="small mb-0 opacity-75">Every journey is monitored & secured.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="card border-0 shadow-lg search-card mb-5 p-4 p-lg-5">
+        <form action="/" method="GET" class="row g-4" id="searchForm">
+            <div class="col-md-5">
+                <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-geo-alt-fill me-1 text-primary"></i> Leaving From
+                </label>
+                <input type="text" name="source" list="sourceList" class="form-control form-control-lg shadow-sm border-0 bg-light" placeholder="e.g. Mumbai">
+                <datalist id="sourceList">
+                    {% for s in sources %}<option value="{{ s[0] }}">{% endfor %}
+                </datalist>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-bold text-secondary">
+                    <i class="bi bi-geo-fill me-1 text-danger"></i> Going To
+                </label>
+                <input type="text" name="destination" list="destList" class="form-control form-control-lg shadow-sm border-0 bg-light" placeholder="e.g. Delhi">
+                <datalist id="destList">
+                    {% for d in destinations %}<option value="{{ d[0] }}">{% endfor %}
+                </datalist>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-lg w-100 shadow fw-bold" id="searchBtn">
+                    <i class="bi bi-search me-2"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+        <h3 class="fw-bold text-dark mb-0">Available Routes</h3>
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">
+            {{ trains|length }} Trains Available
+        </span>
+    </div>
+
+    <div class="table-responsive bg-white rounded-4 shadow-sm border mb-5">
+        <table class="table table-hover align-middle mb-0 text-center">
+            <thead class="bg-light">
+                <tr class="text-uppercase text-muted small fw-bolder">
+                    <th class="py-3 ps-4 text-start">Train Details</th>
+                    <th class="py-3">Schedule</th> 
+                    <th class="py-3">Route</th>
+                    <th class="py-3">Fare</th>
+                    <th class="py-3">Availability</th>
+                    <th class="py-3 pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+    {% if trains %}
+        {% for train in trains %}
+        <tr class="train-row">
+            <td class="py-4 ps-4">
+                <div class="d-flex align-items-center">
+                    <div class="p-2 bg-primary bg-opacity-10 rounded-3 me-3">
+                        <i class="bi bi-train-lightrail-front text-primary h4 mb-0"></i>
+                    </div>
+                    <div class="text-start">
+                        <span class="d-block fw-bold text-dark">{{ train.train_name }}</span>
+                        <small class="text-muted">Express Service</small>
+                    </div>
+                </div>
+            </td>
+
+            <td>
+                <div class="text-center">
+                    {% if train.departure_time == '00:00:00' or not train.departure_time %}
+                        <span class="d-block fw-bold text-secondary">TBA</span>
+                    {% else %}
+                        <span class="d-block fw-bold text-primary">
+                            <i class="bi bi-clock me-1"></i>{{ train.departure_time }}
+                        </span>
+                    {% endif %}
+                    
+                    <small class="text-muted d-block">{{ train.travel_day }}</small>
+                    
+                    {% if train.travel_date and train.travel_date != "NULL" and train.travel_date != "None" %}
+                        <span class="badge bg-light text-dark border mt-1" style="font-size: 0.75rem;">
+                            {{ train.travel_date }}
+                        </span>
+                    {% endif %}
+                </div>
+            </td>
+
+            <td>
+                <div class="d-flex align-items-center justify-content-center">
+                    <span class="fw-medium">{{ train.source }}</span>
+                    <i class="bi bi-arrow-right mx-3 text-muted"></i>
+                    <span class="fw-medium">{{ train.destination }}</span>
+                </div>
+            </td>
+
+            <td>
+                <span class="h5 fw-bold text-success mb-0">
+                    ₹{{ "{:,.0f}".format(train.fare|float) }}
+                </span>
+            </td>
+
+            <td>
+                {% if train.total_seats|int > 10 %}
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">
+                        {{ train.total_seats }} Left
+                    </span>
+                {% elif train.total_seats|int > 0 %}
+                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3">
+                        Only {{ train.total_seats }}!
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3">
+                        Full
+                    </span>
+                {% endif %}
+            </td>
+
+            <td class="pe-4">
+                <a href="/book/{{ train.train_id }}" class="btn btn-primary px-4 rounded-pill shadow-sm btn-book">
+                    Book Now
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td colspan="6" class="py-5 text-center">
+                <p class="text-muted h5">No trains available at the moment.</p>
+            </td>
+        </tr>
+    {% endif %}
+</tbody>
+        </table>
+    </div>
+
+    <div class="company-section shadow-sm mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center mb-4 mb-md-0">
+                <div class="company-logo-circle mb-3">
+                    <i class="bi bi-speedometer2 text-white display-3"></i>
+                </div>
+                <h4 class="fw-bold text-primary">Railway Express</h4>
+                <p class="text-muted small">Since 2010</p>
+            </div>
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-3">Redefining Rail Travel</h2>
+                <p class="text-muted fs-5">
+                    Founded in 2010, <strong>Railway Express</strong> has grown into the leading digital platform for rail bookings in India.
+                </p>
+                <p class="text-muted">
+                    We offer a seamless, high-speed booking experience integrated with real-time tracking, AI-powered route optimization, and 24/7 customer support.
+                </p>
+                <div class="row mt-4">
+                    <div class="col-4 border-end">
+                        <h5 class="fw-bold text-primary mb-0">Reliability</h5>
+                        <small class="text-muted">99.9% Uptime</small>
+                    </div>
+                    <div class="col-4 border-end">
+                        <h5 class="fw-bold text-primary mb-0">Security</h5>
+                        <small class="text-muted">SSL Protected</small>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="fw-bold text-primary mb-0">Speed</h5>
+                        <small class="text-muted">Instant E-Tickets</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white pt-5 pb-3">
+    <div class="container text-center">
+        <p class="opacity-50">© 2024 Railway Express Portal. All Rights Reserved.</p>
+        <div class="d-flex justify-content-center gap-4 mt-3">
+            <a href="#" class="text-white opacity-75"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="text-white opacity-75"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="text-white opacity-75"><i class="bi bi-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('searchForm').addEventListener('submit', function() {
+        const btn = document.getElementById('searchBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Searching...';
+    });
+
+    document.querySelectorAll('.btn-book').forEach(button => {
+        button.addEventListener('click', function() {
+            this.classList.add('disabled');
+            this.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        });
+    });
+</script>
+{% endblock %}

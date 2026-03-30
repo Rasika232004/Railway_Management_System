@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4 pb-5">
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between px-2">
+                        <div>
+                            <p class="mb-1 small opacity-75">Total Revenue</p>
+                            <h4 class="mb-0 fw-bold">₹{{ "{:,.0f}".format(revenue|sum(attribute='total_revenue')) }}</h4>
+                        </div>
+                        <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between px-2">
+                        <div>
+                            <p class="mb-1 small text-muted">Active Trains</p>
+                            <h4 class="mb-0 fw-bold text-dark">{{ revenue|length }}</h4>
+                        </div>
+                        <i class="bi bi-train-front fs-1 text-primary opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between px-2">
+                        <div>
+                            <p class="mb-1 small text-muted">Total Bookings</p>
+                            <h4 class="mb-0 fw-bold text-dark">{{ bookings_report|length }}</h4>
+                        </div>
+                        <i class="bi bi-ticket-perforated fs-1 text-success opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-white border-start border-4 border-info">
+                <div class="card-body">
+                    <p class="mb-1 small text-muted">Current Admin</p>
+                    <h5 class="mb-0 fw-bold text-truncate"><i class="bi bi-person-circle me-1 text-info"></i> {{ session['username'] }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-dark text-white py-3 rounded-top-4">
+                    <h5 class="mb-0 small fw-bold text-uppercase tracking-wider"><i class="bi bi-plus-circle me-2"></i> Register New Train</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="/admin/add_train" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label label-custom">Train Category</label>
+                            <select name="name" class="form-select custom-input" required>
+                                <option value="" selected disabled>Select Type</option>
+                                <option value="Vande Bharat">Vande Bharat (Express)</option>
+                                <option value="Rajdhani Express">Rajdhani (Premium)</option>
+                                <option value="Shatabdi Express">Shatabdi (Intercity)</option>
+                                <option value="Duronto Express">Duronto (Non-stop)</option>
+                                <option value="Humsafar Express">Humsafar (3AC)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Source</label>
+                                <input type="text" name="source" class="form-control custom-input" placeholder="e.g. Mumbai" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Destination</label>
+                                <input type="text" name="destination" class="form-control custom-input" placeholder="e.g. Delhi" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Travel Day</label>
+                                <select name="travel_day" class="form-select custom-input" required>
+                                    <option value="Daily">Daily</option>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Sunday">Sunday</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Dep. Time</label>
+                                <input type="time" name="departure_time" class="form-control custom-input" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label label-custom">Specific Date (Optional)</label>
+                            <input type="date" name="travel_date" class="form-control custom-input">
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Total Seats</label>
+                                <input type="number" name="seats" class="form-control custom-input" placeholder="000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label label-custom">Fare (₹)</label>
+                                <input type="number" step="0.01" name="fare" class="form-control custom-input" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-bold shadow-sm transition-up">
+                            Confirm & Dispatch
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <ul class="nav nav-pills mb-3 bg-white p-2 rounded-4 shadow-sm" id="pills-tab" role="tablist">
+                <li class="nav-item flex-fill" role="presentation">
+                    <button class="nav-link active w-100 rounded-3" id="tab-fleet" data-bs-toggle="pill" data-bs-target="#content-fleet" type="button" role="tab">
+                        <i class="bi bi-train-front me-2"></i>Fleet Inventory
+                    </button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                    <button class="nav-link w-100 rounded-3" id="tab-bookings" data-bs-toggle="pill" data-bs-target="#content-bookings" type="button" role="tab">
+                        <i class="bi bi-people me-2"></i>Live Bookings
+                    </button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                    <button class="nav-link w-100 rounded-3" id="tab-reports" data-bs-toggle="pill" data-bs-target="#content-reports" type="button" role="tab">
+                        <i class="bi bi-file-earmark-bar-graph me-2"></i>Reports Hub
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="content-fleet" role="tabpanel">
+                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4 py-3 border-0">Train Info</th>
+                                        <th class="border-0">Route</th>
+                                        <th class="border-0 text-center">Revenue</th>
+                                        <th class="border-0 text-end pe-4">Manage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for train in revenue %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ train.train_name }}</div>
+                                            <span class="badge bg-light text-muted fw-normal">#{{ train.train_id }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-semibold">{{ train.source }}</div>
+                                            <div class="text-primary small"><i class="bi bi-arrow-down"></i></div>
+                                            <div class="small fw-semibold">{{ train.destination }}</div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="text-success fw-bold">₹{{ "{:,.2f}".format(train.total_revenue) }}</div>
+                                            <div class="extra-small text-muted">{{ train.total_seats }} seats</div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a href="/admin/delete/{{ train.train_id }}" class="btn btn-sm btn-outline-danger rounded-circle" onclick="return confirm('Delete train?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="content-bookings" role="tabpanel">
+                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="p-3 bg-white border-bottom">
+                            <input type="text" id="bookingSearch" class="form-control form-control-sm w-50 rounded-pill" placeholder="Search customer or train...">
+                        </div>
+                        <div class="table-responsive" style="max-height: 500px;">
+                            <table class="table table-hover align-middle mb-0" id="bookingTable">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4 py-3 border-0">Customer</th>
+                                        <th class="border-0">Train</th>
+                                        <th class="border-0">Date</th>
+                                        <th class="border-0 text-end pe-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings_report %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ booking.username }}</div>
+                                            <div class="extra-small text-muted">{{ booking.email }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-bold">{{ booking.train_name }}</div>
+                                            <div class="extra-small text-muted text-uppercase">{{ booking.source[:3] }} - {{ booking.destination[:3] }}</div>
+                                        </td>
+                                        <td class="small text-muted">{{ booking.booking_date }}</td>
+                                        <td class="text-end pe-4">
+                                            <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 border border-success border-opacity-25">Confirmed</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="content-reports" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <div class="card shadow-sm border-0 rounded-4">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-4">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3">
+                                            <i class="bi bi-file-earmark-arrow-down fs-3 text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-0 fw-bold">Export Central</h5>
+                                            <p class="text-muted small mb-0">Generate administrative data reports in multiple formats</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <form action="/admin/export_report" method="GET" class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="label-custom">Report Data Type</label>
+                                            <select name="report_type" class="form-select custom-input" required>
+                                                <option value="revenue">Revenue & Fleet Inventory</option>
+                                                <option value="bookings">Live Customer Bookings Log</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="label-custom">Time Period</label>
+                                            <select name="period" class="form-select custom-input">
+                                                <option value="all">All Time Records</option>
+                                                <option value="weekly">Last 7 Days</option>
+                                                <option value="monthly" selected>Last 30 Days</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="label-custom">File Format</label>
+                                            <select name="format" class="form-select custom-input" style="border: 1.5px solid #4361ee;">
+                                                <option value="csv">CSV (.csv)</option>
+                                                <option value="excel">Excel (.xlsx)</option>
+                                                <option value="word">Word (.docx)</option>
+                                                <option value="pdf">PDF (.pdf)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2 d-flex align-items-end">
+                                            <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-bold shadow-sm transition-up">
+                                                Generate
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12 mt-2">
+                            <div class="p-3 bg-white rounded-4 border border-info border-opacity-25 small text-muted">
+                                <i class="bi bi-info-circle me-2 text-info"></i> Note: Large reports in PDF or Word format may take a few seconds to generate.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root { --primary-color: #4361ee; }
+    body { background-color: #f0f2f5; font-family: 'Inter', sans-serif; }
+    .label-custom { font-size: 0.75rem; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
+    .custom-input { border: 1.5px solid #e9ecef; border-radius: 8px; padding: 10px; font-size: 0.9rem; }
+    .custom-input:focus { border-color: var(--primary-color); box-shadow: none; }
+    .nav-pills .nav-link { color: #6c757d; font-weight: 600; transition: 0.3s; border: 1px solid transparent; margin: 0 2px; }
+    .nav-pills .nav-link.active { background-color: var(--primary-color); box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3); color: white !important; }
+    .extra-small { font-size: 0.72rem; }
+    .transition-up { transition: all 0.3s; }
+    .transition-up:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    .bg-primary { background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%) !important; }
+    .tracking-wider { letter-spacing: 1px; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('bookingSearch');
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                let val = this.value.toLowerCase();
+                let rows = document.querySelectorAll('#bookingTable tbody tr');
+                rows.forEach(row => {
+                    row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}
